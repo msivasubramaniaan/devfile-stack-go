@@ -1,0 +1,44 @@
+schemaVersion: 2.2.0
+metadata:
+  name: go
+components:
+  - container:
+      image: registry.access.redhat.com/ubi9/go-toolset:1.19.13-4.1697647145
+      args: 
+        - "tail"
+        - "-f"
+        - "/dev/null"
+      memoryLimit: 1024Mi
+      mountSources: true
+    name: runtime
+commands:
+  - exec:
+      env:
+        - name: GOPATH
+          value: /projects/devfile-stack-go/.go
+        - name: GOCACHE
+          value: /projects/devfile-stack-go/.cache
+      commandLine: echo "GOCACHE=$GOCACHE" && echo '-----------------' && export && go build main.go
+      component: runtime
+      group:
+        isDefault: true
+        kind: build
+      workingDir: /projects/devfile-stack-go
+    id: build
+  - exec:
+      env:
+        - name: TEST
+          value: "the quote\""
+      commandLine: echo "TEST=$TEST" && echo '-----------------' && export
+      component: runtime
+      group:
+        isDefault: false
+        kind: run
+      workingDir: /projects/devfile-stack-go
+    id: test
+  - id: build-and-run-sequence
+    composite:
+      commands:
+        - build
+        - test
+      parallel: false
